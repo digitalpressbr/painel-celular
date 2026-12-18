@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://hadbqjgfqfokutltiqra.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; manifest-src 'self'">
+<meta name="theme-color" content="#143d26">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Painel Zeca">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<title>Painel Zeca</title>
+<style>
+  :root { --verde:#143d26; --verde2:#1f5a38; --ouro:#c9a227; --fundo:#f3f1ea; --card:#fff; --texto:#1d2a22;
+          --cinza:#6b746e; --linha:#e3e0d6; --vermelho:#b3261e; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--fundo); color:var(--texto);
+              font:16px/1.4 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background:var(--verde); color:#fff; padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
+           display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:5; }
+  header img { width:40px; height:40px; border-radius:50%; background:#fff; }
+  header h1 { font-size:19px; margin:0; flex:1; }
+  header button { background:transparent; border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:10px;
+                  padding:7px 10px; font-size:14px; }
+  .abas { display:flex; gap:10px; padding:14px 14px 4px; }
+  .aba { flex:1; border:2px solid var(--verde2); background:#fff; color:var(--verde); border-radius:16px;
+         padding:16px 8px; font-size:18px; font-weight:700; text-align:center; }
+  .aba small { display:block; font-weight:500; font-size:13px; color:var(--cinza); margin-top:2px; }
+  .aba.ativa { background:var(--verde2); color:#fff; }
+  .aba.ativa small { color:#d8e7dc; }
+  main { padding:8px 14px 20px; }
+  .status { font-size:13px; color:var(--cinza); text-align:center; margin:6px 0 10px; }
+  .status.velho { color:var(--vermelho); font-weight:600; }
+  .vazio { text-align:center; color:var(--cinza); padding:40px 10px; }
+  details.cli { background:var(--card); border:1px solid var(--linha); border-radius:14px; margin-bottom:10px; overflow:hidden; }
+  details.cli summary { list-style:none; padding:15px 14px; display:flex; align-items:center; gap:8px; font-weight:600; }
+  details.cli summary::-webkit-details-marker { display:none; }
+  details.cli summary .nome { flex:1; }
+  details.cli summary::after { content:"›"; font-size:22px; color:var(--cinza); transition:transform .15s; }
+  details.cli[open] summary::after { transform:rotate(90deg); }
+  .chip { font-size:12px; font-weight:600; padding:3px 8px; border-radius:20px; white-space:nowrap; }
+  .chip.ok { background:#e2f2e6; color:#1f6b3a; }
+  .chip.espera { background:#eceae4; color:#5d625e; }
+  .chip.n { background:#eef3ef; color:var(--verde2); }
+  .corpo { padding:0 12px 12px; }
+  .sec { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#1f6b3a; margin:8px 2px 6px; }
+  .sec.espera { color:var(--cinza); }
+  .card { border:1px solid var(--linha); border-left:4px solid var(--ouro); border-radius:12px; padding:12px; margin-bottom:8px; background:#fffdf7; }
+  .card.aguarda { border-left-color:#b9b6ad; background:#fafaf8; }
+  .card .tipo { font-weight:600; }
+  .card .linha { font-size:14px; color:var(--cinza); margin-top:3px; }
+  .card .valor { font-size:22px; font-weight:700; color:var(--verde); margin-top:6px; }
+  .card .rot { font-size:12px; color:var(--cinza); text-transform:uppercase; letter-spacing:.04em; }
+  .card .sub { font-size:13px; color:var(--cinza); }
+  .card .espera { color:var(--cinza); font-size:13px; font-style:italic; margin-top:4px; }
+  .card .podecobrar { color:#1f6b3a; font-size:13px; font-weight:600; margin-top:4px; }
+  .parc { font-size:13px; margin-top:6px; border-top:1px dashed var(--linha); padding-top:6px; }
+  .parc div { display:flex; justify-content:space-between; }
+  .parc .pg { color:#1f6b3a; } .parc .venc { color:var(--vermelho); font-weight:600; }
+  .totais { background:var(--card); border:1px solid var(--linha); border-radius:14px; padding:12px 14px; margin-bottom:12px; display:none; }
+  .totais.ver { display:block; }
+  .totais div { display:flex; justify-content:space-between; padding:3px 0; }
+  .totais b { color:var(--verde); }
+  .btotais { width:100%; background:transparent; border:1px dashed #b9b6ad; color:var(--cinza); border-radius:12px; padding:10px; font-size:14px; margin-bottom:12px; }
+  #login { padding:30px 22px; text-align:center; }
+  #login img.av { width:96px; height:96px; border-radius:50%; }
+  #login h2 { margin:14px 0 6px; color:var(--verde); }
+  #login p { color:var(--cinza); margin:6px 0 18px; }
+  #login input { width:100%; font-size:30px; letter-spacing:.35em; text-align:center; padding:14px; border-radius:14px;
+                 border:2px solid var(--linha); background:#fff; }
+  #login button, #login a.wa { display:block; width:100%; margin-top:12px; padding:15px; border-radius:14px; border:0;
+                 font-size:17px; font-weight:700; text-decoration:none; }
+  #login button { background:var(--verde2); color:#fff; }
+  #login a.wa { background:#e2f2e6; color:#1f6b3a; }
+  #erro { color:var(--vermelho); min-height:22px; margin-top:10px; font-weight:600; }
+  footer { text-align:center; padding:18px 10px calc(env(safe-area-inset-bottom) + 18px); color:var(--cinza); font-size:13px; }
+  footer img { width:34px; height:34px; border-radius:50%; vertical-align:middle; margin-right:6px; }
+  .oculto { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icone-192.png" alt="">
+  <h1>Painel Zeca</h1>
+  <button id="bAtualizar" class="oculto" type="button">Atualizar</button>
+</header>
+
+<section id="login" class="oculto">
+  <img class="av" src="icone-192.png" alt="">
+  <h2>Entrar no celular</h2>
+  <p>Peça o código ao Zeca no WhatsApp: mande <b>código celular</b>. Ele chega na hora e vale 10 minutos.</p>
+  <a class="wa" href="https://wa.me/556481308444?text=c%C3%B3digo%20celular">Pedir o código no WhatsApp</a>
+  <input id="cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+  <button id="bEntrar" type="button">Entrar</button>
+  <div id="erro"></div>
+</section>
+
+<section id="app" class="oculto">
+  <div class="abas">
+    <button class="aba ativa" id="aAnalise" type="button">Em análise<small id="nAnalise"></small></button>
+    <button class="aba" id="aAstec" type="button">ASTEC<small id="nAstec"></small></button>
+  </div>
+  <main>
+    <div class="status" id="status"></div>
+    <div id="conteudo"></div>
+  </main>
+</section>
+
+<footer>
+  <img src="digitalpress.png" alt="Digital Press BR">Desenvolvido por Digital Press BR
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var URL_SB = "https://hadbqjgfqfokutltiqra.supabase.co", ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhZGJxamdmcWZva3V0bHRpcXJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk0NTQyMTMsImV4cCI6MjEwNTAzMDIxM30.LnEtw-GTzmjioatG0O1VVztxkhVs8szXCgpJFt1ef0w", CHAVE = "zeca_celular_token";
+  var dados = null, atualizado = null, aba = "analise", timer = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function rpc(nome, corpo) {
+    return fetch(URL_SB + "/rest/v1/rpc/" + nome, {
+      method: "POST", cache: "no-store",
+      headers: { "apikey": ANON, "Authorization": "Bearer " + ANON, "Content-Type": "application/json" },
+      body: JSON.stringify(corpo)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+  function mostrar(qual) {
+    $("login").classList.toggle("oculto", qual !== "login");
+    $("app").classList.toggle("oculto", qual !== "app");
+    $("bAtualizar").classList.toggle("oculto", qual !== "app");
+  }
+
+  // ---------- entrar
+  function entrar() {
+    var c = ($("cod").value || "").replace(/\D/g, "");
+    $("erro").textContent = "";
+    if (c.length !== 6) { $("erro").textContent = "O código tem 6 números."; return; }
+    $("bEntrar").disabled = true;
+    rpc("celular_entrar", { p_codigo: c, p_aparelho: navigator.userAgent.slice(0, 200) }).then(function (tok) {
+      $("bEntrar").disabled = false;
+      if (!tok) { $("erro").textContent = "Código errado ou vencido. Peça outro ao Zeca."; return; }
+      localStorage.setItem(CHAVE, tok);
+      $("cod").value = "";
+      carregar();
+    }).catch(function () {
+      $("bEntrar").disabled = false;
+      $("erro").textContent = "Sem conexão. Confira a internet e tente de novo.";
+    });
+  }
+  $("bEntrar").addEventListener("click", entrar);
+  $("cod").addEventListener("keyup", function (e) { if (e.key === "Enter") entrar(); });
+
+  // ---------- dados
+  function carregar() {
+    var tok = localStorage.getItem(CHAVE);
+    if (!tok) { mostrar("login"); return; }
+    $("status").textContent = "Atualizando…";
+    rpc("celular_dados", { p_token: tok }).then(function (r) {
+      if (!r) { localStorage.removeItem(CHAVE); mostrar("login"); return; }
+      dados = r.dados || {}; atualizado = r.atualizado_em ? new Date(r.atualizado_em) : null;
+      mostrar("app"); desenhar();
+    }).catch(function () {
+      if (dados) { mostrar("app"); desenhar("Sem internet agora: mostrando a última leitura."); }
+      else { mostrar("app"); $("status").textContent = "Sem conexão. Toque em Atualizar."; }
+    });
+  }
+  $("bAtualizar").addEventListener("click", carregar);
+  $("aAnalise").addEventListener("click", function () { aba = "analise"; desenhar(); });
+  $("aAstec").addEventListener("click", function () { aba = "astec"; desenhar(); });
+
+  function hora(d) {
+    return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+  function porCliente(lista) {
+    var g = {};
+    lista.forEach(function (i) { (g[i.cliente] = g[i.cliente] || []).push(i); });
+    return Object.keys(g).sort(function (a, b) { return a.localeCompare(b, "pt-BR"); })
+      .map(function (n) { return { nome: n, itens: g[n] }; });
+  }
+  function grupo(nome, chips, corpo) {
+    return '<details class="cli"><summary><span class="nome">' + esc(nome) + "</span>" + chips +
+           '</summary><div class="corpo">' + corpo + "</div></details>";
+  }
+  function dias(n) { return n == null ? "" : (n === 1 ? "1 dia" : n + " dias"); }
+
+  function cardAnalise(s) {
+    return '<div class="card aguarda"><div class="tipo">' + esc(s.resumo) + "</div>" +
+      '<div class="linha">' + esc(s.banco || "") + (s.municipio ? " · " + esc(s.municipio) : "") + "</div>" +
+      (s.valor ? '<div class="valor">' + esc(s.valor) + '</div><div class="rot">valor do financiamento</div>' : "") +
+      '<div class="linha">' + esc(s.status) + " · protocolado em " + esc(s.data) + (s.dias != null ? " · " + dias(s.dias) : "") + "</div>" +
+      (s.honorario ? '<div class="linha">Honorário: ' + esc(s.honorario) + "</div>" : "") + "</div>";
+  }
+  function cardAstec(s) {
+    var p = "";
+    if (s.parcelas && s.parcelas.length) {
+      p = '<div class="parc">' + s.parcelas.map(function (x) {
+        var cls = x.pago ? "pg" : (x.vencida ? "venc" : "");
+        var st = x.pago ? "recebida" : (x.vencimento ? (x.vencida ? "venceu " : "vence ") + x.vencimento : "sem data");
+        return '<div class="' + cls + '"><span>' + x.numero + "ª · " + esc(x.valor) + "</span><span>" + esc(st) + "</span></div>";
+      }).join("") + "</div>";
+    }
+    var sub = s.ja_recebido ? '<div class="sub">de ' + esc(s.total) + " no total · já recebido " + esc(s.ja_recebido) + "</div>" : "";
+    var comp = [];
+    if (s.astec && s.art) comp.push("ASTEC " + s.astec + " + ART " + s.art);
+    else if (s.art && !s.astec) comp.push("ART " + s.art);
+    if (s.pct) comp.push(String(s.pct).replace(".", ",") + (s.financiamento ? " do financiado" : " do valor base"));
+    var est = s.pode_cobrar ? '<div class="podecobrar">Pode cobrar</div>'
+      : '<div class="espera">' + (s.financiamento ? "Em análise no banco, ainda não cobra" : "Aguardando a conclusão") + "</div>";
+    return '<div class="card' + (s.pode_cobrar ? "" : " aguarda") + '"><div class="tipo">' + esc(s.tipo) + "</div>" +
+      '<div class="valor">' + esc(s.falta) + '</div><div class="rot">falta receber</div>' + sub +
+      (comp.length ? '<div class="linha">' + esc(comp.join(" · ")) + "</div>" : "") + est +
+      '<div class="linha">' + esc(s.status) + (s.dias != null ? " · " + dias(s.dias) + " desde o protocolo" : "") + "</div>" + p + "</div>";
+  }
+
+  function desenhar(aviso) {
+    var an = dados.em_analise || [], as = dados.astec || [];
+    $("nAnalise").textContent = an.length + (an.length === 1 ? " financiamento" : " financiamentos");
+    var cobrar = as.filter(function (s) { return s.pode_cobrar; }).length;
+    $("nAstec").textContent = as.length + (as.length === 1 ? " serviço" : " serviços") + (cobrar ? " · " + cobrar + " cobrar" : "");
+    $("aAnalise").classList.toggle("ativa", aba === "analise");
+    $("aAstec").classList.toggle("ativa", aba === "astec");
+    var st = $("status");
+    if (aviso) { st.textContent = aviso; st.className = "status velho"; }
+    else if (atualizado) {
+      var min = (Date.now() - atualizado.getTime()) / 60000;
+      st.textContent = "Atualizado em " + hora(atualizado) + (min > 10 ? " · o escritório está sem sinal, esta é a última leitura" : "");
+      st.className = "status" + (min > 10 ? " velho" : "");
+    }
+    var h = "";
+    if (aba === "analise") {
+      if (!an.length) h = '<div class="vazio">Nenhum financiamento em análise agora.</div>';
+      porCliente(an).forEach(function (g) {
+        h += grupo(g.nome, '<span class="chip n">' + g.itens.length + "</span>", g.itens.map(cardAnalise).join(""));
+      });
+    } else {
+      if (!as.length) h = '<div class="vazio">Nada a receber agora.</div>';
+      else {
+        var t = dados.totais || {};
+        h += '<button class="btotais" type="button" id="bTot">Totais do escritório</button>' +
+             '<div class="totais" id="tot"><div><span>Pode cobrar</span><b>' + esc(t.cobrar) + "</b></div>" +
+             "<div><span>Aguardando</span><b>" + esc(t.aguardando) + "</b></div>" +
+             "<div><span>Total a receber</span><b>" + esc(t.receber) + "</b></div></div>";
+      }
+      porCliente(as).forEach(function (g) {
+        var ok = g.itens.filter(function (s) { return s.pode_cobrar; }), esp = g.itens.filter(function (s) { return !s.pode_cobrar; });
+        var chips = (ok.length ? '<span class="chip ok">' + ok.length + " pode cobrar</span>" : "") +
+                    (esp.length ? '<span class="chip espera">' + esp.length + " ainda não</span>" : "");
+        var corpo = (ok.length && esp.length)
+          ? '<div class="sec">Pode cobrar</div>' + ok.map(cardAstec).join("") +
+            '<div class="sec espera">Ainda não pode cobrar</div>' + esp.map(cardAstec).join("")
+          : g.itens.map(cardAstec).join("");
+        h += grupo(g.nome, chips, corpo);
+      });
+    }
+    $("conteudo").innerHTML = h;
+    var bt = $("bTot");
+    if (bt) bt.addEventListener("click", function () {
+      var v = $("tot").classList.toggle("ver");
+      bt.textContent = v ? "Esconder totais" : "Totais do escritório";
+    });
+    // um cliente aberto por vez
+    Array.prototype.forEach.call(document.querySelectorAll("details.cli"), function (d) {
+      d.addEventListener("toggle", function () {
+        if (!d.open) return;
+        Array.prototype.forEach.call(document.querySelectorAll("details.cli"), function (o) { if (o !== d) o.open = false; });
+      });
+    });
+  }
+
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && localStorage.getItem(CHAVE)) carregar(); });
+  timer = setInterval(function () { if (!document.hidden && localStorage.getItem(CHAVE)) carregar(); }, 60000);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+  carregar();
+})();
+</script>
+</body>
+</html>
