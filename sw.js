@@ -1,6 +1,6 @@
 // Painel Zeca no celular: guarda só a casca da página (nada de dado de cliente) para abrir rápido.
-var CACHE = "painel-zeca-v2";
-var CASCA = ["./", "index.html", "manifest.webmanifest", "icone-192.png", "icone-512.png", "digitalpress.png"];
+var CACHE = "painel-zeca-v3";
+var CASCA = ["./", "index.html", "manifest.webmanifest", "icone-rs-192.png", "icone-rs-512.png", "digitalpress.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CASCA); }));
   self.skipWaiting();
